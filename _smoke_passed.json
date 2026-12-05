@@ -1,0 +1,12 @@
+{
+  "label": "silkreel-13",
+  "port": 14012,
+  "login_url": "http://127.0.0.1:14012/login",
+  "http_status": 200,
+  "checks": [
+    "含登录相关文案",
+    "含密码表单线索"
+  ],
+  "passed": true,
+  "checked_at": "2026-12-05T22:23:46+08:00"
+}
