@@ -8,6 +8,11 @@ from pathlib import Path
 DATA = Path(os.environ.get("SILKREEL_DATA") or "/data")
 DB_PATH = DATA / "silkreel.sqlite3"
 
+
+def _db_path() -> Path:
+    # 动态读取，保证测试用 monkeypatch 切库后新连接落到临时目录
+    return (Path(os.environ.get("SILKREEL_DATA") or "/data")) / "silkreel.sqlite3"
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cocoon_intake(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -84,7 +89,8 @@ CREATE TABLE IF NOT EXISTS small_reel(
   note TEXT,
   actor TEXT,
   created_at TEXT,
-  updated_at TEXT
+  updated_at TEXT,
+  tag_key TEXT
 );
 CREATE TABLE IF NOT EXISTS qc_tag(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -107,7 +113,34 @@ CREATE TABLE IF NOT EXISTS audit_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   table_name TEXT, row_id INTEGER, action TEXT, detail TEXT, actor TEXT, created_at TEXT
 );
+CREATE TABLE IF NOT EXISTS shadow_qc_tag_void(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tag_id INTEGER NOT NULL,
+  tag_no TEXT,
+  reel_no TEXT,
+  state TEXT NOT NULL,
+  actor TEXT,
+  created_at TEXT,
+  promoted_at TEXT
+);
+CREATE TABLE IF NOT EXISTS shadow_audit_log(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  table_name TEXT, row_id INTEGER, action TEXT, detail TEXT, actor TEXT, created_at TEXT
+);
 """
+
+# 老库轻量迁移：CREATE TABLE IF NOT EXISTS 不会补列
+_MIGRATIONS = (
+    (
+        "small_reel",
+        "tag_key",
+        "ALTER TABLE small_reel ADD COLUMN tag_key TEXT",
+    ),
+)
+
+
+def _column_names(conn: sqlite3.Connection, table: str) -> set[str]:
+    return {r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
 
 
 def now_iso() -> str:
@@ -115,15 +148,21 @@ def now_iso() -> str:
 
 
 def connect() -> sqlite3.Connection:
-    DATA.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    path = _db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    # 争用即报错，交由调用方回滚，不静默等出脏写
+    conn.execute("PRAGMA busy_timeout=15000")
     return conn
 
 
 def ensure_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        for table, column, ddl in _MIGRATIONS:
+            if column not in _column_names(conn, table):
+                conn.execute(ddl)
         conn.commit()
 
 

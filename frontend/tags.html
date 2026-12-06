@@ -17,8 +17,29 @@
     </header>
     <div id="flash-bar" class="flash hidden"></div>
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（废签自动摘除，点不到废签）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
+    </section>
+    <section class="card">
+      <h2>作废三肢体检（详情缺肢拒因）</h2>
+      <div id="void-detail" class="muted">点列表「详情」查看废签/清籰键/审计边三肢。</div>
+    </section>
+    <section class="card">
+      <h2>旁路账册（乙路径：影子废签双写两轨）</h2>
+      <div class="row" data-write-only>
+        <label>标签 id<input id="shadow-tag-id" type="number" placeholder="qc_tag.id" /></label>
+        <button type="button" id="btn-shadow-void" data-write-only>影子作废（正式零改）</button>
+        <button type="button" id="btn-shadow-promote" data-write-only>升正（三肢落正式）</button>
+      </div>
+      <pre id="reconcile-box" class="mono"></pre>
+    </section>
+    <section class="card">
+      <h2>进度附页 · 作废审计边（可核对）</h2>
+      <div id="void-edges" class="muted"></div>
+    </section>
+    <section class="card">
+      <h2>出厂灯（废签不得当绿）</h2>
+      <div id="shipment-box" class="muted"></div>
     </section>
     <section class="card">
       <h2>本工序写入</h2>

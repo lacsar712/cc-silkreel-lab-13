@@ -11,6 +11,7 @@ def rule_cocoons_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """鲜茧点收入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '草稿')
+    title = '鲜茧点收'
     return {
         "step": 1,
         "slug": 'cocoons',
@@ -18,7 +19,7 @@ def rule_cocoons_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'cocoon_intake',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_cocoons_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -35,6 +36,7 @@ def rule_cooks_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """煮茧锅次入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '试煮')
+    title = '煮茧锅次'
     return {
         "step": 2,
         "slug": 'cooks',
@@ -42,7 +44,7 @@ def rule_cooks_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'cook_batch',
         "status": status,
         "default_status": '试煮',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_cooks_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -59,6 +61,7 @@ def rule_brushings_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """索绪台入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '待索')
+    title = '索绪台'
     return {
         "step": 3,
         "slug": 'brushings',
@@ -66,7 +69,7 @@ def rule_brushings_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'brushing_desk',
         "status": status,
         "default_status": '待索',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_brushings_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -83,6 +86,7 @@ def rule_deniers_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """纤度检定入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '未检')
+    title = '纤度检定'
     return {
         "step": 4,
         "slug": 'deniers',
@@ -90,7 +94,7 @@ def rule_deniers_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'denier_test',
         "status": status,
         "default_status": '未检',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_deniers_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -107,6 +111,7 @@ def rule_drops_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """切断落绪入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '未清')
+    title = '切断落绪'
     return {
         "step": 5,
         "slug": 'drops',
@@ -114,7 +119,7 @@ def rule_drops_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'drop_end',
         "status": status,
         "default_status": '未清',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_drops_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -131,6 +136,7 @@ def rule_splices_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """捻接台入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '待捻')
+    title = '捻接台'
     return {
         "step": 6,
         "slug": 'splices',
@@ -138,7 +144,7 @@ def rule_splices_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'splice_desk',
         "status": status,
         "default_status": '待捻',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_splices_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -155,6 +161,7 @@ def rule_reels_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """小籰成绞入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '待成')
+    title = '小籰成绞'
     return {
         "step": 7,
         "slug": 'reels',
@@ -162,7 +169,7 @@ def rule_reels_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'small_reel',
         "status": status,
         "default_status": '待成',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_reels_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -179,6 +186,7 @@ def rule_tags_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
     """公检标签入口规则：状态与邻工序对照。"""
     row = row or {}
     status = str(row.get("status") or '草稿')
+    title = '公检标签'
     return {
         "step": 8,
         "slug": 'tags',
@@ -186,7 +194,7 @@ def rule_tags_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'qc_tag',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"{title}当前态={status}；主链={CHAIN}",
     }
 
 def rule_tags_blockers(row: dict[str, Any] | None = None) -> list[str]:

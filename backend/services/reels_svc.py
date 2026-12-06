@@ -36,7 +36,7 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     data["created_at"] = now_iso()
     data["updated_at"] = now_iso()
     data["actor"] = actor or data.get("actor") or "system"
-    cols = ['reel_no', 'brush_no', 'hank_m', 'status', 'note', 'actor', 'created_at', 'updated_at']
+    cols = ['reel_no', 'brush_no', 'hank_m', 'status', 'note', 'actor', 'created_at', 'updated_at', 'tag_key']
     values = [data.get(c) for c in cols]
     ph = ", ".join("?" for _ in cols)
     with connect() as conn:
@@ -51,6 +51,58 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     if not item:
         raise ValueError("写入后读取失败")
     return item
+
+
+def list_unhooked(limit: int = 500) -> list[dict[str, Any]]:
+    """无挂集合：tag_key 为空的小籰（升正后籰改读本集合）。"""
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT * FROM small_reel WHERE tag_key IS NULL ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def list_hooked(limit: int = 500) -> list[dict[str, Any]]:
+    """有挂集合：仍挂公检标签键的小籰。"""
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT * FROM small_reel WHERE tag_key IS NOT NULL ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def list_ship_ready(limit: int = 500) -> list[dict[str, Any]]:
+    """可出厂视图：绿灯小籰——无挂废键且自身非失败档。
+
+    挂着的 tag_key 若指向已作废 qc_tag，即假绿，必须排除；
+    仓内存在缺审计边的缺肢废签（半修态）时整体不放绿。
+    """
+    with connect() as conn:
+        broken = conn.execute(
+            """
+            SELECT COUNT(*) AS c FROM qc_tag t
+            WHERE t.status='作废'
+              AND NOT EXISTS (
+                SELECT 1 FROM audit_log a
+                WHERE a.table_name='qc_tag' AND a.row_id=t.id AND a.action='void'
+              )
+            """
+        ).fetchone()["c"]
+        if broken:
+            return []
+        rows = conn.execute(
+            """
+            SELECT sr.* FROM small_reel sr
+            LEFT JOIN qc_tag t ON t.tag_no = sr.tag_key
+            WHERE sr.status <> '失败'
+              AND (sr.tag_key IS NULL OR t.status <> '作废')
+            ORDER BY sr.id DESC LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:

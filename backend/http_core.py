@@ -128,6 +128,58 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
         except PermissionError:
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
+    if method == "GET" and path == "/api/gate/shipment":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes({"lights": gate.shipment_lights()}) + (None, None, None)
+
+    # sr13 作废三肢：甲路径 /void、乙路径 /shadow-void|/shadow-promote、双轨对账
+    if path.startswith("/api/tags/") and method == "POST":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        parts = path.strip("/").split("/")
+        try:
+            tag_id = int(parts[2])
+        except Exception:
+            return json_bytes({"error": "bad id"}, 400) + (None, None, None)
+        svc = import_module("services.tags_svc")
+        action = parts[3] if len(parts) > 3 else ""
+        try:
+            if action == "void":
+                item = svc.void_tag(tag_id, u["username"])
+            elif action == "shadow-void":
+                return json_bytes(svc.request_shadow_void(tag_id, u["username"])) + (None, None, None)
+            elif action == "shadow-promote":
+                item = svc.promote_shadow_void(tag_id, u["username"])
+            else:
+                return json_bytes({"error": "unknown action"}, 404) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+    if path == "/api/tags/reconcile" and method == "GET":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(import_module("services.tags_svc").void_dual_write_reconcile()) + (None, None, None)
+    if path.startswith("/api/tags/") and path.endswith("/detail") and method == "GET":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        parts = path.strip("/").split("/")
+        try:
+            tag_id = int(parts[2])
+        except Exception:
+            return json_bytes({"error": "bad id"}, 400) + (None, None, None)
+        item = import_module("services.tags_svc").get_item(tag_id)
+        if item is None:
+            return json_bytes({"error": "记录不存在"}, 404) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
 
     from services import API_MAP
     for slug, modname in API_MAP.items():

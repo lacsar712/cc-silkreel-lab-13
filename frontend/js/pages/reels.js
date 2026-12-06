@@ -4,9 +4,11 @@
   const title = "小籰成绞";
   async function refresh() {
     const rows = await SR.get(api);
-    SR.renderTable(document.getElementById("data-table"), rows.items || [], ["id", "status", "note"]);
+    SR.renderTable(document.getElementById("data-table"), rows.items || [], ["id", "reel_no", "status", "tag_key", "note"]);
     const sum = await SR.get(api + "/summary");
     document.getElementById("summary-box").textContent = JSON.stringify(sum, null, 2);
+    const gate = await SR.get("/api/gate/shipment");
+    SR.renderShipmentLights(document.getElementById("shipment-box"), gate.lights || []);
   }
   function bind() {
     SR.wireChrome();
